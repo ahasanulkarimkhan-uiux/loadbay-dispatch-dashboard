@@ -162,7 +162,7 @@ if(wall){ /* three-screen wall: one route runs through all of them at half heigh
     path(svg,W,H,R,{stroke:'#fff','stroke-width':22});path(svg,W,H,R,{stroke:OR,'stroke-width':12});
     if(wall===2)path(svg,W,H,[[.34,.34],[.5,.5],[.78,.5]],{stroke:INK,'stroke-width':4,'stroke-dasharray':'12 10'});
     const marks=[[['PORT ELWIN',.16,.42,'T-52'],['CEDAR JUNCTION',.55,.76,'T-14']],[['MILLBROOK BRIDGE',.56,.27,'T-31'],['QUARRY ROAD',.34,.25,null]],[['EASTFIELD',.14,.66,'T-07'],['NORTHGATE',.72,.79,'T-18']]][wall-1];
-    marks.forEach(([n,x,y,t])=>{place(svg,x*W,y*H,n);if(t){const ry={'T-52':.5,'T-14':.66,'T-31':.34,'T-07':.5,'T-18':.7}[t];const rx={'T-52':.09,'T-14':.44,'T-31':.56,'T-07':.2,'T-18':.62}[t];tag(svg,rx*W,ry*H,t,t==='T-31'?OR:INK,t==='T-31'?INK:'#fff')}});
+    marks.forEach(([n,x,y,t])=>{place(svg,x*W,y*H,n);if(t){const ry={'T-52':.5,'T-14':.66,'T-31':.34,'T-07':.5,'T-18':.7}[t];const rx={'T-52':.09,'T-14':.44,'T-31':.56,'T-07':.2,'T-18':.62}[t];tag(svg,rx*W,ry*H,t,t==='T-52'?INK:OR,t==='T-52'?'#fff':INK)}});
   });
   $('#ov').innerHTML=[
    `<div class="float" style="left:40px;top:40px;width:640px"><h1>Loadbay · today</h1><div style="display:flex;gap:40px;margin-top:10px"><div><p>On time</p><div class="num">92.4%</div></div><div><p>Still out</p><div class="num">646</div></div></div></div><div class="float" style="right:40px;bottom:40px;width:760px"><p>171 vehicles: 112 driving, 24 unloading, 12 delayed, 14 idle, 9 in the workshop</p></div>`,
@@ -197,16 +197,17 @@ else if(view==='overview'){
     const p=(x,y)=>[x*W,y*H];
     path(svg,W,H,[[.22,.6],[.34,.3],[.55,.36],[.66,.27],[.8,.24],[.9,.1]],{stroke:INK,'stroke-width':3});
     path(svg,W,H,[[.36,.62],[.39,.77],[.52,.8],[.55,.92]],{stroke:INK,'stroke-width':3});
-    path(svg,W,H,[[.22,.6],[.36,.62],[.55,.36],[.68,.55],[.76,.6]],{stroke:OR,'stroke-width':5});
-    path(svg,W,H,{quarry:[[.76,.6],[.68,.7],[.74,.85],[.84,.86],[.9,.74]],ferry:[[.76,.6],[.83,.47],[.95,.52],[.9,.74]]}[route]||[[.76,.6],[.84,.65],[.9,.74]],{stroke:route?INK:OR,'stroke-width':4,'stroke-dasharray':'8 7'});
+    path(svg,W,H,[[.22,.6],[.36,.62],[.55,.36],[.68,.55],[.785,.622]],{stroke:OR,'stroke-width':5});
+    path(svg,W,H,{quarry:[[.785,.622],[.68,.7],[.74,.85],[.835,.85],[.848,.75],[.9,.74]],ferry:[[.785,.622],[.83,.47],[.95,.52],[.9,.74]]}[route]||[[.785,.622],[.838,.672],[.9,.74]],{stroke:route?INK:OR,'stroke-width':4,'stroke-dasharray':'8 7'});
+    svg.append(S('rect',{x:.838*W-9,y:.672*H-9,width:18,height:18,rx:4,fill:INK,stroke:'#fff','stroke-width':2}),S('path',{d:`M${.838*W-4} ${.672*H-4}l8 8m0-8l-8 8`,stroke:'#fff','stroke-width':2}));
     dot(svg,...p(.9,.1));dot(svg,...p(.55,.92));dot(svg,...p(.9,.74));
     svg.append(S('rect',{x:.22*W-6,y:.6*H-6,width:12,height:12,fill:INK,stroke:'#fff','stroke-width':2}));
     place(svg,.2*W,.6*H-14,'PORT ELWIN','end');place(svg,.9*W-14,.1*H+4,'EASTFIELD','end');place(svg,.52*W,.1*H,'NORTHGATE');place(svg,.9*W,.74*H+26,'MILLBROOK');place(svg,.55*W-14,.92*H+4,'CEDAR JUNCTION','end');
-    const trucks={'T-52':[.13,.16],'T-09':[.34,.3],'T-18':[.7,.12],'T-07':[.8,.24],'T-22':[.55,.36],'T-31':[.76,.6],'T-46':[.36,.62],'T-14':[.52,.8],'T-03':[.69,.84]};
+    const trucks={'T-52':[.13,.16],'T-09':[.34,.3],'T-18':[.7,.12],'T-07':[.8,.24],'T-22':[.55,.36],'T-31':[.785,.622],'T-46':[.36,.62],'T-14':[.52,.8],'T-03':[.69,.84]};
     for(const[t,[x,y]]of Object.entries(trucks)){const late=delayed.some(d=>d[4]===t)||t==='T-22'||t==='T-07';
       if(t===sel)svg.append(S('circle',{cx:x*W,cy:y*H,r:26,fill:OR,'fill-opacity':.22,stroke:OR,'stroke-width':2}));
       tag(svg,x*W,y*H,t,late?OR:INK,late?INK:'#fff')}
-    if(sel==='T-31'){const x=Math.min(W-236,.76*W-70),y=.6*H-78;svg.append(S('rect',{x,y,width:226,height:44,rx:6,fill:INK}),S('text',{x:x+11,y:y+18,fill:'#fff','font-weight':700,text:route==='bridge'?'T-31 · waiting at the bridge':route?'T-31 · moving again':'T-31 · stopped 18 min'}),S('text',{x:x+11,y:y+35,fill:'#c5c8cc',text:route?(route==='bridge'?'Arrives 17:52':route==='quarry'?'Via Quarry Road, arrives 17:30':'Via North ferry, arrives 17:44'):'Lane closed, Millbrook bridge'}))}
+    if(sel==='T-31'){const x=Math.min(W-236,.785*W-84),y=.622*H-82;svg.append(S('rect',{x,y,width:226,height:44,rx:6,fill:INK}),S('text',{x:x+11,y:y+18,fill:'#fff','font-weight':700,text:route==='bridge'?'T-31 · waiting at the bridge':route?'T-31 · moving again':'T-31 · stopped 18 min'}),S('text',{x:x+11,y:y+35,fill:'#c5c8cc',text:route?(route==='bridge'?'Arrives 17:52':route==='quarry'?'Via Quarry Road, arrives 17:30':'Via North ferry, arrives 17:44'):'Lane closed, Millbrook bridge'}))}
   });
   root.querySelector('.delayed ul').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.t;$$('.delayed li button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();panel()});
   chart($('#day'),(svg,W,H)=>{
