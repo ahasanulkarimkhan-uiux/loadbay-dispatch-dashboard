@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1360">
+<title>Loadbay | Fleet Dispatch Dashboard</title>
+<meta name="description" content="Which truck is late, and how does it still arrive? Loadbay is a fleet dispatch dashboard by Ahasanul Karim Khan.">
+<meta property="og:title" content="Loadbay | Fleet Dispatch Dashboard">
+<meta property="og:description" content="Which truck is late, and how does it still arrive?">
+<meta property="og:image" content="https://ahasanulkarimkhan-uiux.github.io/loadbay-dispatch-dashboard/assets/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141519'/%3E%3Cpath d='M9 22V14M16 22V9M23 22v-5' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/menu.css">
+<style>
+:root{--font:"B612",system-ui,sans-serif;--ink:#111214;--muted:#4e5258;--bg:#e4e5e7;--panel:#fff;--line:#d5d7da;--fill:#eef0f1;--accent:#e25200;--deep:#a83d00;--focus:#e25200}
+body{font-size:12.5px}
+.app{height:100vh;min-height:780px;display:grid;grid-template-columns:212px minmax(0,1fr)}
+aside{background:var(--ink);color:#fff;display:flex;flex-direction:column;padding:16px 10px 14px;min-height:0}
+.logo{display:flex;gap:9px;align-items:center;font-size:19px;font-weight:700;padding:0 8px 14px}
+aside h3{font-size:12px;font-weight:400;color:#a9adb3;padding:10px 8px 4px}
+aside a,aside .fig{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;line-height:20px}
+aside a span:last-child,aside .fig span:last-child{font-size:12px;color:#c5c8cc}
+aside a[aria-current]{background:#fff;color:var(--ink);font-weight:700}
+aside a[aria-current] span:last-child{color:var(--deep)}
+.me{margin-top:auto;padding:10px 8px 0;border-top:1px solid #ffffff26}
+.me span{display:block;font-size:12px;color:#a9adb3}
+main{display:grid;gap:10px;padding:10px;min-width:0;min-height:0}
+.panel{background:var(--panel);border-radius:8px;min-width:0;min-height:0}
+h2{font-size:14px}
+.note{font-size:12px;color:var(--muted)}
+.map{position:relative;overflow:hidden;background:#dfe1e3;border-radius:8px;min-height:0;min-width:0}
+.map>.chart{position:absolute;inset:0}
+.float{position:absolute;background:#fff;border-radius:8px;box-shadow:0 6px 20px #11121424}
+.bang{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:3px;background:var(--accent);color:var(--ink);font-size:12px;font-weight:700;line-height:1}
+.btn{display:block;text-align:center;border-radius:6px;padding:8px 12px;font-weight:700;background:var(--accent);color:var(--ink)}
+.btn.alt{background:var(--fill)}
+.late{color:var(--deep);font-weight:700;white-space:nowrap}
+/* overview */
+.overview{grid-template-columns:minmax(0,1fr) 322px;grid-template-rows:74px minmax(0,1fr) 196px}
+.kpis{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}
+.kpis div.k{white-space:nowrap}.kpis .k span{display:block;font-size:12px;color:var(--muted)}.kpis .k b{font-size:21px;line-height:1.3}
+.week{display:flex;gap:2px}.week div{width:25px;text-align:center;border-radius:4px;background:var(--fill);font-size:12px;line-height:1.35;padding:3px 0}
+.kpis .week b{display:block;font-size:12px;line-height:1.4}.week .low{background:var(--accent)}.week .today{background:var(--ink);color:#fff}
+.delayed{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;padding:12px 14px}
+.delayed header{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.delayed ul{list-style:none;min-height:0;overflow:hidden}
+.delayed li button{display:grid;grid-template-columns:1fr auto;width:100%;padding:6px 6px;border-bottom:1px solid var(--line);line-height:1.42}
+.delayed li button[aria-pressed="true"]{background:#fdeee5}
+.delayed li span{font-size:12px}
+.delayed li .r{grid-column:1/3;font-size:12.5px}
+.delayed li .w{grid-column:1/3;color:var(--muted)}
+.delayed .more{padding:7px 6px 0;font-weight:700;font-size:12px}
+.routes{margin-top:auto;border-top:2px solid var(--ink);padding-top:8px}
+.routes table{margin:4px 0 8px}
+.routes th,.routes td{padding:4px 0;font-size:12px;border-bottom:1px solid var(--line)}
+.routes tr.best td{background:var(--ink);color:#fff;border:0}
+.routes tr.best td:first-child{padding-left:6px;border-radius:5px 0 0 5px}.routes tr.best td:last-child{padding-right:6px;border-radius:0 5px 5px 0}
+.routes td:not(:first-child),.routes th:not(:first-child){text-align:right;padding-left:6px}
+.fleet{left:10px;bottom:10px;width:236px;padding:10px 12px}
+.fleet h2{display:flex;justify-content:space-between;align-items:baseline}
+.stack{display:flex;height:10px;gap:2px;margin:7px 0}
+.stack i{display:block;border-radius:2px}
+.fleet ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1px 12px;font-size:12px}
+.fleet li{display:flex;gap:6px;align-items:center;white-space:nowrap}.fleet li b{margin-left:auto}
+.sw{width:9px;height:9px;border-radius:2px;flex:none}
+.day{grid-column:1/3;display:flex;flex-direction:column;padding:10px 16px 6px}
+.day header{display:flex;gap:16px;align-items:center}
+.day .keys{margin-left:auto;display:flex;gap:14px;font-size:12px}.day .keys span{display:flex;gap:6px;align-items:center}
+.lp{--lp-tag-ink:var(--ink);--lp-btn-ink:var(--ink)}.lp-side .btn{display:block}.opt:disabled{opacity:.5;cursor:default}
+/* T-31 */
+.t31{grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:58px minmax(0,1fr) 208px}
+.title{display:flex;align-items:center;gap:14px;padding:0 18px;white-space:nowrap}
+.title h1{font-size:19px}.title .note{overflow:hidden;text-overflow:ellipsis}
+.choices{grid-column:2;grid-row:1/4;padding:14px;display:flex;flex-direction:column;gap:10px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:11px 13px}
+.opt h3{font-size:13.5px}.opt .t{font-size:24px;font-weight:700;grid-row:1/3;grid-column:2;align-self:center}
+.opt p{font-size:12px;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.opt[aria-pressed="true"] p{color:#c5c8cc}
+.choices .facts{border-top:1px solid var(--line);padding-top:8px;display:grid;grid-template-columns:1fr auto;gap:5px 12px}
+.choices .facts dt{color:var(--muted)}.choices .facts dd{text-align:right;font-weight:700}
+.stops{grid-column:1;padding:11px 16px;display:flex;flex-direction:column}
+.stops table{margin-top:4px}.stops td,.stops th{padding:4px 6px 4px 0;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+/* loading plan */
+.plan{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:58px minmax(0,1fr)}
+.plan .title{grid-column:1/3}
+.bays{display:flex;flex-direction:column;padding:12px 16px 8px}
+.side{padding:14px;display:flex;flex-direction:column;gap:12px}
+.side .big{font-size:30px;font-weight:700;line-height:1.2}
+.side section{border-bottom:1px solid var(--line);padding-bottom:10px}
+.side ul{list-style:none;font-size:12px}.side li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+/* video wall */
+.wall{display:block;height:100vh;position:relative}
+.wall .map{position:absolute;inset:0;border-radius:0}
+.wall .float{padding:20px 24px}
+.wall svg text{font-size:26px}
+.wall h1{font-size:40px}
+.wall .num{font-size:84px;font-weight:700;text-align:left;line-height:1.15}
+.wall p{font-size:26px;line-height:1.4}
+.wall table td{font-size:25px;padding:9px 18px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+@media (min-width:1181px) and (max-height:880px){
+ aside a{padding:3px 8px}aside h3{padding:7px 8px 2px}.logo{padding-bottom:8px}
+ .delayed li:nth-child(n+5){display:none}
+ .overview{grid-template-rows:68px minmax(0,1fr) 180px}
+ .opt{padding:8px 12px}.opt .t{font-size:20px}
+ .t31{grid-template-rows:52px minmax(0,1fr) 190px}.stops td,.stops th{padding:2px 6px 2px 0}
+}
+@media (max-width:1180px){
+ .app{height:auto;grid-template-columns:minmax(0,1fr)}
+ aside{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px}aside h3,.me,.fig{display:none}.logo{padding:0 8px}
+ main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}
+ main>*{grid-column:1!important;grid-row:auto!important}
+ .kpis{flex-wrap:wrap;padding:10px 16px}
+ .map{height:520px}.day,.bays{height:300px}.title{flex-wrap:wrap;padding:8px 16px;white-space:normal}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="shared/base.js"></script><script src="shared/menu.js"></script>
+<script>
+const view=params.get('view')||'overview', wall=+params.get('wall')||0;
+const INK='#111214', OR='#e25200';
+const side=`<aside><div class="logo"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="#e25200" d="M1 2h20v5H1z"/><path fill="#fff" d="M3 9h3v11H3zM16 9h3v11h-3zM8 13h6v7H8z"/></svg>Loadbay</div>
+<nav aria-label="Main">
+<h3>Operations</h3><a href="?" ${view==='overview'?'aria-current="page"':''}><span>Overview</span><span>Live</span></a><a href="?view=delayed" ${view==='t31'||view==='delayed'?'aria-current="page"':''}><span>Delayed</span><span>23</span></a><a href="?view=plan" ${view==='plan'?'aria-current="page"':''}><span>Loading plan</span><span>41</span></a>
+</nav>
+<h3>Today</h3><div class="fig"><span>Shipments</span><span>1,930</span></div><div class="fig"><span>Drivers on shift</span><span>158</span></div><div class="fig"><span>Depots open</span><span>6</span></div>
+<div class="me">Jonas Berg<span>Ops lead · Port Elwin</span></div></aside>`;
+
+/* one drawn town, used by every screen. Coordinates run 0 to 1 in both directions. */
+function ground(svg,W,H,seed=0){
+  const P=(x,y)=>(x*W).toFixed(1)+' '+(y*H).toFixed(1);
+  for(let i=0;i<17;i++){const x=i/16+((i*7+seed)%5-2)*.006;svg.append(S('path',{d:`M${P(x,0)}L${P(x+((i*3)%4-1.5)*.012,1)}`,stroke:'#f4f5f6','stroke-width':2,fill:'none'}))}
+  for(let i=0;i<13;i++){const y=i/12;svg.append(S('path',{d:`M${P(0,y)}L${P(.5,y+((i*5)%3-1)*.018)}L${P(1,y+((i*7)%5-2)*.008)}`,stroke:'#f4f5f6','stroke-width':2,fill:'none'}))}
+  [[.66,.08,.12,.13],[.84,.56,.08,.1],[.22,.82,.1,.1]].forEach(([x,y,w,h])=>svg.append(S('rect',{x:x*W,y:y*H,width:w*W,height:h*H,fill:'#d3d6d2'})));
+}
+const river=(svg,W,H,pts)=>svg.append(S('path',{d:pts.map((p,i)=>(i?'L':'M')+p[0]*W+' '+p[1]*H).join(''),stroke:'#b7c6ce','stroke-width':Math.max(16,H*.038),fill:'none'}));
+const path=(svg,W,H,pts,a)=>svg.append(S('path',{d:pts.map((p,i)=>(i?'L':'M')+(p[0]*W).toFixed(1)+' '+(p[1]*H).toFixed(1)).join(''),fill:'none','stroke-linejoin':'round','stroke-linecap':'round',...a}));
+function tag(svg,x,y,t,fill=INK,fg='#fff'){const k=wall?2.2:1,w=(t.length*8.4+12)*k;svg.append(S('rect',{x:x-w/2,y:y-11*k,width:w,height:22*k,rx:4*k,fill}),S('text',{x,y:y+4.500*k,'text-anchor':'middle',fill:fg,'font-weight':700,text:t}))}
+const place=(svg,x,y,t,anchor='middle')=>svg.append(S('text',{x,y,'text-anchor':anchor,fill:'#3f434a','font-weight':700,'letter-spacing':'.06em',text:t}));
+const dot=(svg,x,y,fill='#fff')=>svg.append(S('circle',{cx:x,cy:y,r:5,fill,stroke:INK,'stroke-width':2.500}));
+
+const root=$('#root');
+/* the route sent to the three drivers, seen on the overview and on T-31's page */
+let route=mem.get('route','');const setRoute=v=>{route=v;mem.set('route',v)};
+const FIX={'T-46':['Missed its loading slot','Bay 2 is free from 16:30',[['New slot','16:30'],['Leaves','16:55'],['Arrives','18:36']],'Book Bay 2 at 16:30','Bay 2 booked'],
+ 'T-14':['Customer not ready','Cedar Junction opens again at 16:20',[['Waiting since','15:18'],['Can unload','16:20'],['Driving time left','0 h 40']],'Call Cedar Junction','Called'],
+ 'T-09':['Heavy traffic','Moving again, no other road is faster',[['Behind plan','19 min'],['Arrives','17:24'],['Driving time left','3 h 15']],'Tell Quarry Road 17:24','Quarry Road told'],
+ 'T-18':['Driver break overdue','L. Berg must stop for 45 min before 16:30',[['Break due','16:30'],['Leaves again','17:15'],['Arrives','19:30']],'Send the break to L. Berg','Break sent']};
+let fixed=mem.get('fixed',{});const setFixed=(t,v)=>{fixed={...fixed,[t]:v};mem.set('fixed',fixed)};
+const delayed=[['WB-48213','+47 min','Port Elwin → Millbrook','T-31 · bridge lane closure','T-31'],['WB-48190','+35 min','Northgate → Eastfield','T-46 · missed loading slot','T-46'],['WB-48077','+28 min','Port Elwin → Cedar Junction','T-14 · customer not ready','T-14'],['WB-48122','+19 min','Millbrook → Quarry Road','T-09 · heavy traffic','T-09'],['WB-48251','+12 min','Eastfield → Northgate','T-18 · driver break overdue','T-18']];
+
+if(wall){ /* three-screen wall: one route runs through all of them at half height */
+  root.innerHTML='<div class="wall"><div class="map"><div class="chart" id="w"></div></div><div id="ov"></div></div>';
+  chart($('#w'),(svg,W,H)=>{
+    ground(svg,W,H,wall*3);
+    river(svg,W,H,[[[0,.92],[.5,.80],[1,.86]],[[0,.86],[.35,.78],[.62,.18],[1,.1]],[[0,.1],[.5,.22],[1,.16]]][wall-1]);
+    const R=[[[0,.5],[.16,.5],[.3,.66],[.55,.66],[.68,.5],[1,.5]],[[0,.5],[.2,.5],[.34,.34],[.62,.34],[.78,.5],[1,.5]],[[0,.5],[.34,.5],[.48,.7],[.7,.7],[.82,.5],[1,.5]]][wall-1];
+    path(svg,W,H,R,{stroke:'#fff','stroke-width':22});path(svg,W,H,R,{stroke:OR,'stroke-width':12});
+    if(wall===2)path(svg,W,H,[[.34,.34],[.5,.5],[.78,.5]],{stroke:INK,'stroke-width':4,'stroke-dasharray':'12 10'});
+    const marks=[[['PORT ELWIN',.16,.42,'T-52'],['CEDAR JUNCTION',.55,.76,'T-14']],[['MILLBROOK BRIDGE',.56,.27,'T-31'],['QUARRY ROAD',.34,.25,null]],[['EASTFIELD',.14,.66,'T-07'],['NORTHGATE',.72,.79,'T-18']]][wall-1];
+    marks.forEach(([n,x,y,t])=>{place(svg,x*W,y*H,n);if(t){const ry={'T-52':.5,'T-14':.66,'T-31':.34,'T-07':.5,'T-18':.7}[t];const rx={'T-52':.09,'T-14':.44,'T-31':.56,'T-07':.2,'T-18':.62}[t];tag(svg,rx*W,ry*H,t,t==='T-31'?OR:INK,t==='T-31'?INK:'#fff')}});
+  });
+  $('#ov').innerHTML=[
+   `<div class="float" style="left:40px;top:40px;width:640px"><h1>Loadbay · today</h1><div style="display:flex;gap:40px;margin-top:10px"><div><p>On time</p><div class="num">92.4%</div></div><div><p>Still out</p><div class="num">646</div></div></div></div><div class="float" style="right:40px;bottom:40px;width:760px"><p>171 vehicles: 112 driving, 24 unloading, 12 delayed, 14 idle, 9 in the workshop</p></div>`,
+   `<div class="float" style="left:40px;bottom:40px;width:860px"><h1>T-31 · stopped 18 min</h1><table><tr><td>Stay on Millbrook bridge</td><td>17:52</td><td>9 late stops</td></tr><tr><td><b>Via Quarry Road</b></td><td><b>17:30</b></td><td><b>2 late stops</b></td></tr><tr><td>Via North ferry</td><td>17:44</td><td>4 late stops</td></tr></table></div>`,
+   `<div class="float" style="right:40px;top:40px;width:900px"><h1>Delayed shipments · 23</h1><table>${delayed.slice(0,4).map(d=>`<tr><td>${d[0]}</td><td>${d[2]}</td><td class="late">${d[1]}</td></tr>`).join('')}</table></div>`][wall-1];
+}
+else if(view==='overview'){
+  root.innerHTML=`<div class="app">${side}<main class="overview">
+  <section class="panel kpis"><div class="k"><span>On time today</span><b>92.4%</b></div><div class="k"><span>Delivered</span><b>1,284</b></div><div class="k"><span>Still out</span><b>646</b></div><div class="k"><span>Average delay</span><b>14 min</b></div>
+   <div class="k"><span>On time, last 7 days</span><div class="week">${[['We',95],['Th',94],['Fr',96],['Sa',91],['Su',89],['Mo',93],['Tu',92]].map(([d,v],i)=>`<div class="${i===6?'today':v<92?'low':''}">${d}<b>${v}</b></div>`).join('')}</div></div></section>
+  <section class="panel delayed"><header><h2>Delayed shipments</h2><b class="late">23</b></header>
+   <ul>${delayed.map((d,i)=>`<li><button aria-pressed="${i===0}" data-t="${d[4]}"><b style="font-size:12px">${d[0]}</b><span class="late">${d[1]}</span><span class="r">${d[2]}</span><span class="w">${d[3]}</span></button></li>`).join('')}</ul>
+   <a class="more" href="?view=delayed">See all 23 →</a>
+   <div class="routes" id="routes" aria-live="polite"></div></section>
+  <div class="map"><div class="chart" id="map" data-label="Live map of vehicles and routes"></div>
+   <div class="float fleet"><h2>Fleet status<span class="note">171 total</span></h2><div class="stack"><i style="flex:112;background:${INK}"></i><i style="flex:24;background:#62666d"></i><i style="flex:12;background:${OR}"></i><i style="flex:14;background:#c6c9cd"></i><i style="flex:9;background:#fff;border:1px solid ${INK}"></i></div>
+   <ul><li><i class="sw" style="background:${INK}"></i>Driving<b>112</b></li><li><i class="sw" style="background:#62666d"></i>Unloading<b>24</b></li><li><i class="sw" style="background:${OR}"></i>Delayed<b>12</b></li><li><i class="sw" style="background:#c6c9cd"></i>Idle<b>14</b></li><li><i class="sw" style="border:1px solid ${INK}"></i>Workshop<b>9</b></li></ul></div></div>
+  <section class="panel day"><header><h2>Vehicle day plan · delayed and at risk</h2><div class="keys"><span><i class="sw" style="background:${INK}"></i>On time</span><span><i class="sw" style="background:${OR}"></i>Late</span><span><i class="sw" style="border:1.5px solid ${INK}"></i>Planned</span></div></header><div class="chart" id="day" data-label="Day plan for five vehicles"></div></section>
+  </main></div>`;
+  let sel='T-31';
+  const NAME={bridge:'Wait at the bridge',quarry:'Quarry Road',ferry:'North ferry'};
+  const panel=()=>{const x=FIX[sel];
+    $('#routes').innerHTML=x?`<h2>${sel}: ${x[0].toLowerCase()}</h2><div class="note">${x[1]}</div><table>${x[2].map(([k,v])=>`<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join('')}</table><button class="btn" id="do" style="width:100%">${fixed[sel]?x[4]+' · Undo':x[3]}</button>`
+    :`<h2>Bridge closure: compare routes</h2><div class="note">3 vehicles · closure ends 18:00 · <a href="?view=t31" style="color:var(--ink);font-weight:700;text-decoration:underline">Open T-31</a></div>
+   <table><tr><th>Route</th><th>Arrive</th><th>Late stops</th><th>Fuel</th></tr>${[['bridge','Stay on bridge','17:52',9,'0 L'],['quarry','Quarry Road','17:30',2,'+4 L'],['ferry','North ferry','17:44',4,'+1 L']].map(([k,n,a,l,g])=>`<tr class="${k===(route||'quarry')?'best':''}"><td>${n}</td><td>${a}</td><td class="${l>8&&k!==route?'late':''}">${l}</td><td>${g}</td></tr>`).join('')}</table>
+   <button class="btn" id="do" style="width:100%">${route?NAME[route]+' sent to 3 drivers · Undo':'Send Quarry Road to 3 drivers'}</button>`;
+    $('#do').onclick=()=>{if(FIX[sel])setFixed(sel,!fixed[sel]);else{setRoute(route?'':'quarry');draw()}panel();$('#do').focus()}};
+  panel();
+  const draw=chart($('#map'),(svg,W,H)=>{
+    ground(svg,W,H);
+    river(svg,W,H,[[0,.16],[.16,.3],[.3,.4],[.5,.55],[.66,.69],[.78,.71],[.88,.64],[1,.6]]);
+    const p=(x,y)=>[x*W,y*H];
+    path(svg,W,H,[[.22,.6],[.34,.3],[.55,.36],[.66,.27],[.8,.24],[.9,.1]],{stroke:INK,'stroke-width':3});
+    path(svg,W,H,[[.36,.62],[.39,.77],[.52,.8],[.55,.92]],{stroke:INK,'stroke-width':3});
+    path(svg,W,H,[[.22,.6],[.36,.62],[.55,.36],[.68,.55],[.76,.6]],{stroke:OR,'stroke-width':5});
+    path(svg,W,H,{quarry:[[.76,.6],[.68,.7],[.74,.85],[.84,.86],[.9,.74]],ferry:[[.76,.6],[.83,.47],[.95,.52],[.9,.74]]}[route]||[[.76,.6],[.84,.65],[.9,.74]],{stroke:route?INK:OR,'stroke-width':4,'stroke-dasharray':'8 7'});
+    dot(svg,...p(.9,.1));dot(svg,...p(.55,.92));dot(svg,...p(.9,.74));
+    svg.append(S('rect',{x:.22*W-6,y:.6*H-6,width:12,height:12,fill:INK,stroke:'#fff','stroke-width':2}));
+    place(svg,.2*W,.6*H-14,'PORT ELWIN','end');place(svg,.9*W-14,.1*H+4,'EASTFIELD','end');place(svg,.52*W,.1*H,'NORTHGATE');place(svg,.9*W,.74*H+26,'MILLBROOK');place(svg,.55*W-14,.92*H+4,'CEDAR JUNCTION','end');
+    const trucks={'T-52':[.13,.16],'T-09':[.34,.3],'T-18':[.7,.12],'T-07':[.8,.24],'T-22':[.55,.36],'T-31':[.76,.6],'T-46':[.36,.62],'T-14':[.52,.8],'T-03':[.69,.84]};
+    for(const[t,[x,y]]of Object.entries(trucks)){const late=delayed.some(d=>d[4]===t)||t==='T-22'||t==='T-07';
+      if(t===sel)svg.append(S('circle',{cx:x*W,cy:y*H,r:26,fill:OR,'fill-opacity':.22,stroke:OR,'stroke-width':2}));
+      tag(svg,x*W,y*H,t,late?OR:INK,late?INK:'#fff')}
+    if(sel==='T-31'){const x=Math.min(W-236,.76*W-70),y=.6*H-78;svg.append(S('rect',{x,y,width:226,height:44,rx:6,fill:INK}),S('text',{x:x+11,y:y+18,fill:'#fff','font-weight':700,text:route==='bridge'?'T-31 · waiting at the bridge':route?'T-31 · moving again':'T-31 · stopped 18 min'}),S('text',{x:x+11,y:y+35,fill:'#c5c8cc',text:route?(route==='bridge'?'Arrives 17:52':route==='quarry'?'Via Quarry Road, arrives 17:30':'Via North ferry, arrives 17:44'):'Lane closed, Millbrook bridge'}))}
+  });
+  root.querySelector('.delayed ul').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.t;$$('.delayed li button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();panel()});
+  chart($('#day'),(svg,W,H)=>{
+    const L=128,R=100,x=t=>L+(t-6)/14*(W-L-R),rows=[['T-31','A. Kessler','1 h 50',[[6.5,7.9],[8.3,10.4],[11,14]],[[14.4,16]],[16.4,18]],['T-46','M. Ruiz','2 h 30',[[7,9.1],[11.4,14.6]],[[9.5,10.9],[15,16]],[16.4,18.6]],['T-14','S. Haddad','0 h 40',[[6,8.4],[9,12],[12.8,15]],[[15.3,16]],[16.2,19]],['T-09','P. Nowak','3 h 15',[[8,10],[10.4,13],[13.6,16]],[],[16.2,17.4]],['T-18','L. Berg','4 h 05',[[9,11.5],[12,13.5],[14.9,16]],[],[16.2,19.5]]];
+    const top=20,rh=(H-top)/5;
+    for(let t=6;t<=20;t+=2){svg.append(S('line',{x1:x(t),x2:x(t),y1:top,y2:H,stroke:'#e3e5e7'}));if(Math.abs(t-16)>.5)svg.append(S('text',{x:x(t),y:13,'text-anchor':'middle',fill:'#4e5258',text:String(t).padStart(2,'0')+':00'}))}
+    svg.append(S('text',{x:W,y:13,'text-anchor':'end',fill:'#4e5258',text:'Hours left'}));
+    rows.forEach(([v,who,left,on,late,plan],i)=>{const y=top+rh*i+rh*.18,h=rh*.64,my=y+h/2+4.500;
+      svg.append(S('text',{x:0,y:my,fill:INK,'font-weight':700,text:v}),S('text',{x:44,y:my,fill:'#4e5258',text:who}),S('text',{x:W,y:my,'text-anchor':'end',fill:v==='T-14'?'#a83d00':INK,'font-weight':700,text:left}));
+      on.forEach(([a,b])=>svg.append(S('rect',{x:x(a),y,width:x(b)-x(a),height:h,rx:2,fill:INK})));
+      late.forEach(([a,b])=>svg.append(S('rect',{x:x(a),y,width:x(b)-x(a),height:h,rx:2,fill:OR})));
+      svg.append(S('rect',{x:x(plan[0]),y:y+.75,width:x(plan[1])-x(plan[0]),height:h-1.5,rx:2,fill:'#fff',stroke:INK,'stroke-width':1.5}))});
+    svg.append(S('line',{x1:x(16.05),x2:x(16.05),y1:17,y2:H,stroke:OR,'stroke-width':2.500}),S('text',{x:x(16.05),y:13,'text-anchor':'middle',fill:'#a83d00','font-weight':700,text:'Now 16:03'}));
+  });
+}
+else if(view==='t31'){
+  const R={bridge:['Stay on Millbrook bridge','17:52','9 late stops · no extra fuel',9,'0 L','0 km'],quarry:['Via Quarry Road','17:30','2 late stops · 4 litres more',2,'+4 L','+11 km'],ferry:['Via North ferry','17:44','4 late stops · 1 litre more',4,'+1 L','+3 km']};
+  const stops=[['Millbrook Pharmacy','16:40','16:58','16:39','16:40'],['Harbour Foods','16:55','17:14','16:52','17:12'],['Lockyer Print','17:05','17:25','17:02','17:04'],['Elm Road Clinic','17:20','17:46','17:29','17:38'],['Depot Millbrook','17:30','17:52','17:30','17:44']];
+  let pick=route||params.get('route')||'quarry';
+  root.innerHTML=`<div class="app">${side}<main class="t31">
+  <section class="panel title"><span class="bang" id="tb">!</span><h1 id="th"></h1><span class="note ell" id="tn"></span></section>
+  <section class="panel choices"><h2>Choose a route</h2>
+   ${Object.entries(R).map(([k,r])=>`<button class="opt" data-k="${k}" aria-pressed="${k===pick}"><h3>${r[0]}</h3><span class="t">${r[1]}</span><p>${r[2]}</p></button>`).join('')}
+   <dl class="facts" id="facts"></dl>
+   <p class="note">Also on this road: T-22 and T-07. They get the same route.</p>
+   <button class="btn" id="send" style="text-align:center;margin-top:auto"></button><button class="btn alt" id="call" style="text-align:center">Call A. Kessler</button></section>
+  <div class="map"><div class="chart" id="tmap" data-label="Three routes around the closed bridge"></div></div>
+  <section class="panel stops"><h2>T-31’s next five stops</h2><span class="note">Late-stop counts above also cover T-22 and T-07</span><table id="stops"></table></section></main></div>`;
+  const draw=chart($('#tmap'),(svg,W,H)=>{
+    ground(svg,W,H,2);
+    river(svg,W,H,[[0,.3],[.25,.42],[.45,.5],[.7,.56],[1,.72]]);
+    const G={bridge:[[.16,.2],[.36,.34],[.5,.515],[.64,.68],[.84,.82]],quarry:[[.16,.2],[.2,.5],[.34,.76],[.6,.87],[.84,.82]],ferry:[[.16,.2],[.42,.12],[.74,.24],[.86,.5],[.84,.82]]};
+    Object.entries(G).filter(([k])=>k!==pick).forEach(([k,g])=>path(svg,W,H,g,{stroke:'#62666d','stroke-width':3,'stroke-dasharray':'9 7'}));
+    path(svg,W,H,G[pick],{stroke:'#fff','stroke-width':12});path(svg,W,H,G[pick],{stroke:OR,'stroke-width':7});
+    const bx=.5*W,by=.515*H;svg.append(S('rect',{x:bx-13,y:by-13,width:26,height:26,rx:5,fill:INK}),S('path',{d:`M${bx-6} ${by-6}l12 12M${bx+6} ${by-6}l-12 12`,stroke:'#fff','stroke-width':3}));
+    place(svg,bx+20,by-18,'BRIDGE CLOSED TO 18:00','start');place(svg,.33*W,.76*H+30,'QUARRY ROAD','end');place(svg,.42*W,.12*H-14,'NORTH FERRY');place(svg,.84*W,.82*H+30,'MILLBROOK');
+    dot(svg,.84*W,.82*H);tag(svg,.16*W,.2*H,'T-31',OR,INK);
+  });
+  function show(){
+    const r=R[pick],col=pick==='bridge'?2:pick==='quarry'?3:4;
+    $$('.opt').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.k===pick);b.disabled=!!route&&b.dataset.k!==pick});
+    $('#facts').innerHTML=`<dt>Extra distance</dt><dd>${r[5]}</dd><dt>Extra fuel</dt><dd>${r[4]}</dd><dt>Driver finishes within hours</dt><dd>${pick==='bridge'?'Yes, 0 h 01 spare':pick==='quarry'?'Yes, 0 h 23 spare':'Yes, 0 h 09 spare'}</dd>`;
+    $('#tb').hidden=!!route;$('#th').textContent=route==='bridge'?'T-31 waits at Millbrook bridge':route?'T-31 is on its way round':'T-31 is stopped at Millbrook bridge';
+    $('#tn').textContent=route?(route==='bridge'?'A. Kessler knows · arrives '+r[1]:'A. Kessler has the new route · '+r[0].toLowerCase().replace('quarry road','Quarry Road').replace('north','North')+' · arrives '+r[1]):'A. Kessler · 18 min stopped · 1 h 50 left to drive';
+    $('#send').textContent=route?'Sent to T-31, T-22 and T-07 · Undo':'Send “'+r[0].replace('Stay on Millbrook bridge','Wait at the bridge').replace('Via ','')+'” to 3 drivers';
+    $('#stops').innerHTML='<tr><th>Customer</th><th>Promised</th><th class="num">With this route</th></tr>'+stops.map(s=>{const at=s[col],late=at>s[1].replace(/:(\d\d)/,(m,mm)=>':'+String(+mm+5).padStart(2,'0'));return `<tr><td>${s[0]}</td><td>${s[1]}</td><td class="num">${late?`<span class="late">${at} late</span>`:at}</td></tr>`}).join('');
+    draw();
+  }
+  $('.choices').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){pick=b.dataset.k;show()}});
+  show();
+  $('#send').onclick=()=>{setRoute(route?'':pick);show()};
+  act('#call','Calling A. Kessler');
+}
+else if(view==='delayed'){
+  const more=[['WB-48264','T-31',44,'Port Elwin → Lockyer','Bridge lane closure'],['WB-48265','T-31',41,'Port Elwin → Elm Road','Bridge lane closure'],['WB-48202','T-22',26,'Northgate → Millbrook','Bridge lane closure'],['WB-48207','T-07',24,'Eastfield → Millbrook','Bridge lane closure'],['WB-48191','T-46',33,'Northgate → Eastfield','Missed loading slot'],['WB-48078','T-14',27,'Port Elwin → Cedar Junction','Customer not ready'],['WB-48130','T-58',17,'Port Elwin → Eastfield','Heavy traffic'],['WB-48144','T-64',16,'Cedar Junction → Millbrook','Heavy traffic'],['WB-48123','T-09',19,'Millbrook → Quarry Road','Heavy traffic'],['WB-48252','T-18',12,'Eastfield → Northgate','Driver break overdue'],['WB-48208','T-07',22,'Eastfield → Harbour','Bridge lane closure'],['WB-48203','T-22',21,'Northgate → Lockyer','Bridge lane closure'],['WB-48171','T-27',11,'Port Elwin → Port Elwin','Address not found'],['WB-48160','T-33',10,'Millbrook → Cedar Junction','Customer not ready'],['WB-48155','T-40',9,'Northgate → Quarry Road','Heavy traffic'],['WB-48131','T-58',15,'Port Elwin → Northgate','Heavy traffic'],['WB-48145','T-64',14,'Cedar Junction → Lockyer','Heavy traffic'],['WB-48161','T-33',8,'Millbrook → Millbrook','Customer not ready']];
+  const rows=[...delayed.map(d=>{const w=d[3].split(' · ')[1];return[d[0],d[4],parseInt(d[1].slice(1)),d[2],w[0].toUpperCase()+w.slice(1)]}),...more].sort((a,b)=>b[2]-a[2]);
+  const bridge=r=>r[4].startsWith('Bridge');
+  root.innerHTML=`<div class="app">${side}<main style="display:flex;padding:0"></main></div>`;const host=document.createElement('div');$('main').append(host);
+  listPage(host,{title:'23 delayed shipments',sub:'On 12 trucks, longest delay first',own:1,figs:[['47 min','the longest'],[String(rows.filter(bridge).length),'behind the closed bridge']],filters:[['All',()=>true],['Bridge closure',bridge],['Over 20 min',r=>r[2]>20],['Answered',(r,v)=>!!v]],cols:['Shipment','Truck','Route','Why','Answer',['Delay']],rows,
+   get:r=>bridge(r)?(route?'Route sent':''):FIX[r[1]]&&fixed[r[1]]?FIX[r[1]][4]:mem.get('told',{})[r[0]]||'',
+   set:(r,v)=>{if(bridge(r))setRoute(v?'quarry':'');else if(FIX[r[1]])setFixed(r[1],!!v);else mem.set('told',{...mem.get('told',{}),[r[0]]:v})},
+   cell:(r,v)=>['<b>'+r[0]+'</b>',r[1],r[3],r[4],v?tagged(v):'–','<b class="late">+'+r[2]+' min</b>'],
+   side:r=>({h:r[0],p:r[3],facts:[['Truck',r[1]],['Delay','+'+r[2]+' min'],['Why',r[4]],...(FIX[r[1]]&&!bridge(r)?FIX[r[1]][2]:[])],note:bridge(r)?(route?{bridge:'All three drivers were told to wait at the bridge.',quarry:'All three drivers have the Quarry Road route.',ferry:'All three drivers have the North ferry route.'}[route]:'T-31, T-22 and T-07 are all held at Millbrook bridge. Quarry Road gets them there with 2 late stops.'):FIX[r[1]]?FIX[r[1]][1]+'.':'',btns:bridge(r)?[['Send Quarry Road to 3 drivers','Route sent']]:FIX[r[1]]?[[FIX[r[1]][3],FIX[r[1]][4]]]:[['Tell the customer','Customer told']],link:bridge(r)?['Compare the three routes','?view=t31']:null})});
+}
+else{ /* tomorrow's loading plan */
+  root.innerHTML=`<div class="app">${side}<main class="plan">
+  <section class="panel title"><h1>Loading plan for Wed 23 Dec</h1><span class="note ell">Port Elwin depot · 6 bays · first truck 05:30</span></section>
+  <section class="panel bays"><h2>Who loads where</h2><div class="chart" id="bays" data-label="Bay schedule for tomorrow"></div></section>
+  <section class="panel side"><section><h2>Planned loads</h2><div class="big">41</div><p class="note">23 loads on this depot’s bays, 18 at other depots</p></section>
+   <section><h2><span class="bang">!</span> One clash to fix</h2><p class="note" id="clash">Bay 3 has T-46 and T-12 both at 07:30. T-46 missed its slot today.</p><button class="btn" id="move" style="width:100%;margin-top:8px;text-align:center">Move T-12 to Bay 5</button></section>
+   <section style="border:0"><h2>Carried over from today</h2><ul>${fixed['T-46']?'':'<li><span>WB-48190 Northgate → Eastfield</span><b>05:30</b></li>'}<li><span>WB-48077 Cedar Junction</span><b>06:00</b></li></ul></section></section></main></div>`;
+  let moved=mem.get('moved',false);
+  const loads=[[1,5.5,6.5,'T-05','Eastfield'],[1,6.75,8,'T-03','Northgate'],[1,8.25,9.5,'T-18','Millbrook'],[1,10,11.25,'T-27','Port Elwin'],[2,6,7,'T-14','Cedar Jct'],[2,7.25,8.75,'T-52','Eastfield'],[2,9,10,'T-33','Millbrook'],[2,10.25,12,'T-61','Northgate'],[3,5.75,7.25,'T-09','Quarry Rd'],[3,7.5,8.75,'T-46','Millbrook'],[3,7.5,8.5,'T-12','Eastfield'],[3,9.25,10.75,'T-22','Cedar Jct'],[4,5.5,7,'T-31','Millbrook'],[4,7.25,8.25,'T-40','Northgate'],[4,8.5,10.25,'T-07','Eastfield'],[4,10.5,11.75,'T-55','Quarry Rd'],[5,6.25,7.25,'T-19','Northgate'],[5,9,10.5,'T-44','Port Elwin'],[5,10.75,12,'T-08','Cedar Jct'],[6,5.5,6.75,'T-16','Quarry Rd'],[6,7,8.5,'T-29','Millbrook'],[6,8.75,10,'T-37','Eastfield'],[6,10.25,11.5,'T-49','Northgate']];
+  const draw=chart($('#bays'),(svg,W,H)=>{
+    const L=52,T=26,x=t=>L+(t-5.5)/6.5*(W-L-2),rh=(H-T)/6;
+    for(let t=6;t<=12;t++){svg.append(S('line',{x1:x(t),x2:x(t),y1:T-6,y2:H,stroke:'#e3e5e7'}),S('text',{x:x(t),y:14,'text-anchor':t===12?'end':'middle',fill:'#4e5258',text:String(t).padStart(2,'0')+':00'}))}
+    for(let b=1;b<=6;b++){const y=T+rh*(b-1);svg.append(S('line',{x1:0,x2:W,y1:y,y2:y,stroke:'#e3e5e7'}),S('text',{x:0,y:y+rh/2+4,fill:INK,'font-weight':700,text:'Bay '+b}))}
+    loads.forEach(([b,s,e,t,d])=>{let bay=b,half=0,h=rh-14;const clash=b===3&&s===7.5;
+      if(t==='T-12'&&moved)bay=5;else if(clash&&!moved){h=(rh-14)/2;half=t==='T-12'?h+2:0}
+      const y=T+rh*(bay-1)+7+half,w=x(e)-x(s)-3,hot=(clash&&!moved)||(t==='T-12'&&moved);
+      svg.append(S('rect',{x:x(s),y,width:w,height:h,rx:4,fill:hot?OR:INK}),S('text',{x:x(s)+8,y:y+(h>34?h/2-4:h/2+4.500),fill:hot?INK:'#fff','font-weight':700,text:t+(h>34?'':' '+(w>130?d:''))}));
+      if(h>34)svg.append(S('text',{x:x(s)+8,y:y+h/2+14,fill:hot?INK:'#c5c8cc',text:d}))});
+  });
+  const say=()=>{$('#move').textContent=moved?'Undo the move':'Move T-12 to Bay 5';$('#clash').textContent=moved?'T-12 now loads on Bay 5 at 07:30. No clashes left.':'Bay 3 has T-46 and T-12 both at 07:30. T-46 missed its slot today.';draw()};
+  $('#move').onclick=()=>{moved=!moved;mem.set('moved',moved);say()};if(moved)say();
+}
+</script>
+</body>
+</html>
